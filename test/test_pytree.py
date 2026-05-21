@@ -641,6 +641,12 @@ class TestGenericPytree(TestCase):
         )
 
     @parametrize_pytree_module
+    def test_tree_map_only_preserves_identity_when_no_match(self, pytree):
+        tree = {"a": [1, 2], "b": ("x", "y")}
+        self.assertIs(pytree.tree_map_only(float, lambda x: x, tree), tree)
+        self.assertIs(pytree.tree_map_only(lambda _: False, lambda x: x, tree), tree)
+
+    @parametrize_pytree_module
     def test_tree_all_any(self, pytree):
         self.assertTrue(pytree.tree_all(lambda x: x % 2, [1, 3]))
         self.assertFalse(pytree.tree_all(lambda x: x % 2, [0, 1]))
