@@ -2919,7 +2919,11 @@ def _compile_fx_main(
         )
         fw_compiler = SerializableAOTDispatchCompiler(OutputCode, fw_compiler)
 
-        if config.freezing and not torch.is_grad_enabled():
+        # AOTAutograd determines whether the traced graph needs autograd after
+        # running the user code.  Ambient grad mode here may still be enabled
+        # for graphs that enter no_grad/inference_mode inside the compiled
+        # region, so make the inference compiler choice independent of it.
+        if config.freezing:
             inference_compiler: Callable[..., Any] = functools.partial(
                 fw_compiler_freezing,
                 dynamo_model=model_,
